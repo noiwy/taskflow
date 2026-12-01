@@ -17,8 +17,8 @@ export default function Sidebar() {
       </nav>
 
       <div className="sidebarNote">
-        <strong>Нацюк Никита</strong>
-        <span>Группа ИКБО-20-25</span>
+        <strong>Практика 2</strong>
+        <span>Состояние, формы и localStorage</span>
       </div>
     </aside>
   );
