@@ -1,17 +1,16 @@
-function getStatusClass(status) {
-  if (status === 'Готово') return 'status done';
-  if (status === 'В работе') return 'status progress';
-  return 'status todo';
-}
+import { Link } from 'react-router-dom';
 
-function formatDate(value) {
-  if (!value) return 'Без срока';
-  const date = new Date(`${value}T00:00:00`);
-  return new Intl.DateTimeFormat('ru-RU', {
-    day: 'numeric',
-    month: 'long',
-  }).format(date);
-}
+const statusClassMap = {
+  'Нужно сделать': 'statusTodo',
+  'В работе': 'statusProgress',
+  Готово: 'statusDone',
+};
+
+const priorityClassMap = {
+  Низкий: 'priorityLow',
+  Средний: 'priorityMedium',
+  Высокий: 'priorityHigh',
+};
 
 export default function TaskCard({
   task,
@@ -19,45 +18,58 @@ export default function TaskCard({
   onDelete,
   onStatusChange,
 }) {
+  const statusClass = statusClassMap[task.status] || '';
+  const priorityClass = priorityClassMap[task.priority] || '';
+
   return (
     <article className="taskCard">
       <div className="taskMain">
-        <div className="taskTopLine">
-          <span className={getStatusClass(task.status)}>
-            {task.status}
-          </span>
-          <span className="priority">{task.priority}</span>
+        <div className="taskHeader">
+          <h3>{task.title}</h3>
+          <span className="taskProject">{task.project}</span>
         </div>
 
-        <h3>{task.title}</h3>
-        <p>{task.project}</p>
+        {task.description && (
+          <p className="taskDescription">{task.description}</p>
+        )}
 
-        <div className="taskActions">
-          {task.status !== 'В работе' && (
-            <button
-              type="button"
-              onClick={() => onStatusChange(task.id, 'В работе')}
-            >
-              В работу
-            </button>
-          )}
+        <div className="taskMeta">
+          <span className={`badge ${statusClass}`}>{task.status}</span>
+          <span className={`badge ${priorityClass}`}>{task.priority}</span>
+          <span className="taskDue">Срок: {task.dueDate || 'Не указан'}</span>
+        </div>
+      </div>
 
-          {task.status !== 'Готово' && (
-            <button
-              type="button"
-              onClick={() => onStatusChange(task.id, 'Готово')}
-            >
-              Готово
-            </button>
-          )}
+      <div className="taskActions">
+        <Link className="taskActionLink" to={`/tasks/${task.id}`}>
+          Открыть
+        </Link>
 
+        {onStatusChange && task.status !== 'В работе' && (
           <button
             type="button"
-            onClick={() => onEdit(task)}
+            onClick={() => onStatusChange(task.id, 'В работе')}
           >
+            В работу
+          </button>
+        )}
+
+        {onStatusChange && task.status !== 'Готово' && (
+          <button
+            type="button"
+            onClick={() => onStatusChange(task.id, 'Готово')}
+          >
+            Готово
+          </button>
+        )}
+
+        {onEdit && (
+          <button type="button" onClick={() => onEdit(task)}>
             Изменить
           </button>
+        )}
 
+        {onDelete && (
           <button
             className="dangerAction"
             type="button"
@@ -65,12 +77,7 @@ export default function TaskCard({
           >
             Удалить
           </button>
-        </div>
-      </div>
-
-      <div className="taskDate">
-        <span>Срок</span>
-        <strong>{formatDate(task.dueDate)}</strong>
+        )}
       </div>
     </article>
   );
